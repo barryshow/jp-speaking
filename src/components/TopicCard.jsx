@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import JapaneseText from './JapaneseText.jsx'
 
-const TAG_CLASS = {
+export const TAG_CLASS = {
   '2027新题': 'year2027',
   保留题: 'retained',
   补充报告: 'extra',

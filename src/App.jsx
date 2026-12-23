@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SECTIONS, GROUPS, STATS } from './data/index.js'
 import TopicCard from './components/TopicCard.jsx'
+import MockExam from './components/MockExam.jsx'
 
 const PART_FILTERS = [
   { id: 'all', label: '全部' },
@@ -23,6 +24,7 @@ export default function App() {
   const [showZh, setShowZh] = useState(true)
   const [showEn, setShowEn] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
+  const [examOpen, setExamOpen] = useState(false)
   const [activeId, setActiveId] = useState(SECTIONS[0].id)
   const mainRef = useRef(null)
 
@@ -81,6 +83,12 @@ export default function App() {
             短问答、Part 2 提示卡、Part 3 深入讨论，共 <strong>{STATS.total}</strong> 个话题、
             <strong>{STATS.questions}</strong> 道题。
           </p>
+          <div className="hero-actions">
+            <button className="exam-launch" onClick={() => setExamOpen(true)}>
+              🎲 模拟考试
+              <small>Part 1 → 2 → 3 随机抽题</small>
+            </button>
+          </div>
           <div className="stats">
             <div className="stat">
               <b>{STATS.part1}</b>
@@ -169,6 +177,9 @@ export default function App() {
                 English
               </button>
             </div>
+            <button className="chip exam-chip" onClick={() => setExamOpen(true)}>
+              🎲 模拟考试
+            </button>
           </div>
 
           {shownCount === 0 && (
@@ -198,6 +209,16 @@ export default function App() {
           </footer>
         </main>
       </div>
+
+      {examOpen && (
+        <MockExam
+          showZh={showZh}
+          showEn={showEn}
+          onToggleZh={() => setShowZh((v) => !v)}
+          onToggleEn={() => setShowEn((v) => !v)}
+          onClose={() => setExamOpen(false)}
+        />
+      )}
     </div>
   )
 }
