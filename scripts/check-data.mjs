@@ -22,6 +22,8 @@ function checkJa(field, value, where, { sentence = true } = {}) {
 
 // 数据文件里的 section 是语义标签，分区 id 会带 Part 2&3 的后缀
 const SECTION_ALIAS = {
+  year2027: ['year2027', 'year2027-p2'],
+  japan: ['japan', 'japan-p2'],
   new: ['new', 'new-p2'],
   retained: ['retained', 'retained-p2'],
   core: ['core'],

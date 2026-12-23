@@ -77,8 +77,9 @@ export default function App() {
             <span className="hero-sub">Japanese Speaking Topics</span>
           </h1>
           <p className="lede">
-            以雅思口语题库为蓝本，全部题目改写为自然的日语。Part 1 短问答、Part 2 提示卡、Part 3
-            深入讨论，共 <strong>{STATS.total}</strong> 个话题。
+            以雅思口语题库（2026年9–12月＋2027年1–4月换题季预测）为蓝本，并原创日本文化・日常闲聊话题，全部题目改写为自然的日语。Part 1
+            短问答、Part 2 提示卡、Part 3 深入讨论，共 <strong>{STATS.total}</strong> 个话题、
+            <strong>{STATS.questions}</strong> 道题。
           </p>
           <div className="stats">
             <div className="stat">
@@ -112,7 +113,7 @@ export default function App() {
                     className={activeId === s.id ? 'active' : ''}
                     onClick={() => goTo(s.id)}
                   >
-                    <span>{s.labelZh}</span>
+                    <span>{s.navLabel || s.labelZh}</span>
                     <em>{count}</em>
                   </button>
                 </li>
@@ -139,7 +140,7 @@ export default function App() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="検索 / 搜索：旅行・education・history…"
+                placeholder="検索 / 搜索：お祭り・温泉・education…"
                 aria-label="搜索话题"
               />
             </label>
@@ -188,7 +189,7 @@ export default function App() {
 
           <footer className="foot">
             <p>
-              題材：IELTS Speaking 題庫（2026年9–12月）→ 日本語版に改編。日本語訳は学習用に書き起こしたものです。
+              題材：IELTS Speaking 題庫（2026年9–12月）、2027年1–4月换题季公开预测题，以及日本文化・日常原创话题 → 日本語版に改編。2027年新题截至2026年12月为各机构公开预测整理，正式考题以当季考生回忆为准。
             </p>
             <p>
               練習のコツ：Part 1 は 2〜3 文で即答、Part 2 は「いつ・どこ・誰・何・どう感じた」の順で組み立て、Part 3

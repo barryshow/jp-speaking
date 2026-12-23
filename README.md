@@ -1,11 +1,17 @@
 # 日本語スピーキング練習帳 · 日语口语题库
 
-把 **IELTS / 雅思口语题库**（2026 年 9–12 月，中国大陆主库 87 个话题）改写成**自然的日语题**，
-做成一个仿原题库页面的刷题站：目录分区、话题卡片、搜索筛选、中日英对照。
+以 **IELTS / 雅思口语题库** 为蓝本（2026 年 9–12 月题库 + 2027 年 1–4 月换题季公开预测题），
+并原创日本文化・日常闲聊话题，全部改写成**自然的日语题**，做成一个仿题库页面的刷题站：
+目录分区、话题卡片、搜索筛选、中日英对照、汉字假名注音。
 
-- 90 个话题：Part 1 短问答 34 个，Part 2 & 3 长题 56 个
-- 584 条题目，全部日语题干（附中文对照 + 英文原题，可开关）
+- **156 个话题**（较旧版 +66）：Part 1 短问答 62 个，Part 2 & 3 长题 94 个
+- **1000 条题目**（+416），全部日语题干（附中文对照 + 英文原题，可开关）
+- 新增 **2027 年 1–4 月换题季预测** 39 个话题 + **日本文化・日常原创** 27 个话题
 - 纯静态站，Vite + React，零后端
+
+> 说明：截至 2026 年 12 月，雅思官方尚未公布 2027 年 1–4 月完整新题；`year2027` 分区依据各机构公开的
+> 换题季预测题单（IELTS With Roop、English With Roop、IELTS Fever、雅思中国网等）整理并改写为日本语境。
+> 正式考试题目以当季考生回忆为准。
 
 ## 快速开始
 
@@ -18,41 +24,47 @@ node scripts/check-data.mjs   # 题库数据自检
 
 ## 题库结构
 
-对应原页的四个大分区：
-
 | 分区 | Part 1 | Part 2 & 3 |
 | --- | --- | --- |
-| 一、新题（9 月新题） | 11 | 27（人物 11 / 地点 5 / 事物 2 / 事件 9） |
-| 二、保留题 | 17 | 27（人物 5 / 地点 4 / 事物 10 / 事件 8） |
-| 三、必考题（高频核心） | 5 | — |
-| 四、补充报告题 | 1 | 2 |
+| 一、2027 年 1–4 月新题（换题季预测） | 13 | 26（人物 4 / 地点 6 / 事物 7 / 事件 9） |
+| 二、日本文化・日常话题（原创） | 15 | 12（人物 2 / 地点 3 / 事物 3 / 事件 4） |
+| 三、2026 年 9–12 月新题 | 11 | 27（人物 11 / 地点 5 / 事物 2 / 事件 9） |
+| 四、2026 年 9–12 月保留题 | 17 | 27（人物 5 / 地点 4 / 事物 10 / 事件 8） |
+| 五、必考题（高频核心） | 5 | — |
+| 六、补充报告题 | 1 | 2 |
 
-数据在 `src/data/` 下按来源分文件，每条记录的字段：
+数据在 `src/data/` 下按来源分文件：
+
+- 2027 预测：`year2027Part1.js`、`year2027Part2People.js`、`year2027Part2Places.js`、`year2027Part2Things.js`、`year2027Part2Events.js`
+- 日本文化原创：`japanCulturePart1.js`、`japanCulturePart2a.js`、`japanCulturePart2b.js`
+- 2026 题库：`newPart1.js`、`newPart2.js`、`retainedPart1.js`、`retainedPart2.js`、`corePart1.js`、`supplementary.js`
+
+每条记录的字段：
 
 ```js
 // Part 1
 {
-  id: 'p1-travelling',        // URL 锚点，需全站唯一
-  section: 'new',             // new | retained | core | extra
+  id: 'p1-japan-seasons',     // URL 锚点，需全站唯一
+  section: 'japan',           // year2027 | japan | new | retained | core | extra（Part 2 另用 *-p2 分区 id）
   part: 1,
   group: 'part1',             // part1 | people | place | thing | event
-  tag: '9月新题',
-  titleJa: '旅行',
-  titleZh: 'Travelling',
-  titleEn: 'Travelling',
-  questions: [{ ja: '長い旅は好きですか。', zh: '你喜欢长途旅行吗？', en: 'Do you enjoy long journeys?' }],
+  tag: '日本文化',            // 2027新题 | 日本文化 | 9月新题 | 保留题 | 高频核心 | 补充报告
+  titleJa: '日本の四季',
+  titleZh: '日本的四季',
+  titleEn: 'Japan’s four seasons',
+  questions: [{ ja: '春になると、何をしたくなりますか。', zh: '一到春天，你会想做什么？', en: 'What do you feel like doing when spring comes?' }],
 }
 
 // Part 2 & 3
 {
-  id: 'p2-difficult-successful',
-  section: 'new',
+  id: 'p2-local-festival',
+  section: 'year2027',
   part: 2,
-  group: 'people',
-  tag: '9月新题',
-  titleJa: '難しいことに挑んで成功した人',
-  titleZh: '做困难事情并成功的人',
-  titleEn: 'Describe a person you know who did something difficult and was successful',
+  group: 'event',
+  tag: '2027新题',
+  titleJa: '地域の祭りや行事',
+  titleZh: '当地的祭典或节庆活动',
+  titleEn: 'Describe a festival or celebration that is important in your area',
   cue:     { ja, zh, en },             // 题面
   bullets: [{ ja, zh, en }, ...],      // 4 条 cue point
   part3:   [{ ja, zh, en }, ...],      // 3 条深入提问
@@ -97,8 +109,15 @@ DNS 生效后 GitHub 会自动签发 Let's Encrypt 证书，通常几分钟内�
 BASE_PATH=/jp-speaking/ npm run build
 ```
 
-## 许可
+## 来源与许可
 
-题库原文：Mr.Mou @ ShiShi AP Center《雅思口语 2026年9月-12月题库》，
-<https://shishiapcs.github.io/esl-speaking-ielts-topics-september-to-december-2026/>。
-本站为学习用途的日语改写与再编排，代码以 MIT License 发布（见 [LICENSE](LICENSE)）。
+- 2026 年 9–12 月题库：Mr.Mou @ ShiShi AP Center《雅思口语 2026年9月-12月题库》，
+  <https://shishiapcs.github.io/esl-speaking-ielts-topics-september-to-december-2026/>。
+- 2027 年 1–4 月预测题单（截至 2026 年 12 月，仅供参考，非官方题库）：
+  - IELTS With Roop — <https://ieltswithroop.com/ielts-cue-cards-jan-to-april-2027/>
+  - English With Roop PDF — <https://englishwithroop.com/assets/pdf/english-with-roop-ielts-speaking-cue-cards-jan-apr-2027.pdf>
+  - IELTS Fever — <https://ieltsfever.org/january-2027-to-april-2027-cue-cards-with-sample-answers-updating-weekly/>
+  - 雅思中国网 2027 年 1–4 月预测 — <https://www.ieltschn.com/yuce/34902.html>
+  - Tryashore（换题季说明）— <https://tryashore.com/zh-cn/ielts/speaking/questions/2027-january-april>
+- 日本文化・日常话题：围绕日本人的日常闲聊（花见、夏祭り、温泉、部活、文化祭、初詣、商店街、銭湯等）原创编写。
+- 本站为学习用途的日语改写与再编排，代码以 MIT License 发布（见 [LICENSE](LICENSE)）。

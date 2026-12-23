@@ -1,6 +1,14 @@
 import { useState } from 'react'
 import JapaneseText from './JapaneseText.jsx'
 
+const TAG_CLASS = {
+  '2027新题': 'year2027',
+  保留题: 'retained',
+  补充报告: 'extra',
+  高频核心: 'core',
+  日本文化: 'japan',
+}
+
 export default function TopicCard({ topic: t, showZh, showEn }) {
   const [copied, setCopied] = useState(false)
 
@@ -25,7 +33,7 @@ export default function TopicCard({ topic: t, showZh, showEn }) {
           </button>
         </h4>
         <div className="card-meta">
-          <span className={`tag tag-${t.tag === '保留题' ? 'retained' : t.tag === '补充报告' ? 'extra' : t.tag === '高频核心' ? 'core' : 'new'}`}>
+          <span className={`tag tag-${TAG_CLASS[t.tag] || 'new'}`}>
             {t.tag}
           </span>
           <span className="card-title-zh">{t.titleZh}</span>

@@ -450,6 +450,11 @@ h1 {
   color: var(--accent);
 }
 
+.tag-year2027 {
+  background: #fff1e6;
+  color: #c2410c;
+}
+
 .tag-retained {
   background: var(--bg-soft);
   color: var(--muted);
@@ -466,7 +471,16 @@ h1 {
   color: #4a6135;
 }
 
+.tag-japan {
+  background: #e6f0ea;
+  color: #2c6449;
+}
+
 @media (prefers-color-scheme: dark) {
+  .tag-year2027 {
+    background: #33210f;
+    color: #fbb081;
+  }
   .tag-core {
     background: #1d2a32;
     color: var(--indigo);
@@ -474,6 +488,10 @@ h1 {
   .tag-extra {
     background: #23291c;
     color: #a8c088;
+  }
+  .tag-japan {
+    background: #1b2a22;
+    color: #93c9aa;
   }
 }
 
