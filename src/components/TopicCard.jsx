@@ -13,7 +13,7 @@ export default function TopicCard({ topic: t, showZh, showEn }) {
   const [copied, setCopied] = useState(false)
 
   const copyLink = async () => {
-    const url = `${location.origin}${location.pathname}#${t.id}`
+    const url = `${location.href.split('#')[0]}#${t.id}`
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
@@ -36,7 +36,7 @@ export default function TopicCard({ topic: t, showZh, showEn }) {
           <span className={`tag tag-${TAG_CLASS[t.tag] || 'new'}`}>
             {t.tag}
           </span>
-          <span className="card-title-zh">{t.titleZh}</span>
+          {showZh && <span className="card-title-zh">{t.titleZh}</span>}
         </div>
         {showEn && <p className="card-title-en">{t.titleEn}</p>}
       </header>
@@ -61,7 +61,7 @@ export default function TopicCard({ topic: t, showZh, showEn }) {
             <p className="q-ja"><JapaneseText>{t.cue.ja}</JapaneseText></p>
             {showZh && <p className="q-zh">{t.cue.zh}</p>}
             {showEn && <p className="q-en">{t.cue.en}</p>}
-            <p className="cue-hint">– You should say:</p>
+            <p className="cue-hint">話すヒント</p>
             <ul className="bullets">
               {t.bullets.map((b, i) => (
                 <li key={i}>

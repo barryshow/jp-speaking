@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "日本語スピーキング練習帳 — IELTS/雅思口语题库的日语版刷题站",
+  "description": "日本語スピーキング練習帳 — 日语情境对话、口语题卡和计时模考",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

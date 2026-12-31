@@ -1,82 +1,118 @@
-// 题库数据自检：node scripts/check-data.mjs
-import { SECTIONS, STATS } from '../src/data/index.js'
+// Run with node scripts/check-data.mjs before publishing.
+import { strict as assert } from 'node:assert'
+import { GROUPS, SECTIONS, STATS } from '../src/data/index.js'
+import { SCENES, SCENE_GROUPS, REGISTERS } from '../src/data/scenes.js'
+import { splitJapanese } from '../src/data/readings.js'
 
-const errors = []
-const warnings = []
 const seenIds = new Set()
+const seenPrompts = new Map()
+const errors = []
+let checked = 0
 
-// 简体中文专有字（不应出现在日语字段里）
-const ZH_ONLY = /[们这那些说时个么对给过还让从为]/
-
-function checkJa(field, value, where, { sentence = true } = {}) {
-  if (!value || typeof value !== 'string') {
-    errors.push(`${where}: ${field} 缺失`)
-    return
-  }
-  const bad = value.match(ZH_ONLY)
-  if (bad) warnings.push(`${where}: ${field} 含简体字「${bad[0]}」→ ${value}`)
-  if (sentence && !/[。？]$/.test(value)) {
-    warnings.push(`${where}: ${field} 结尾标点存疑 → ${value}`)
-  }
+function checkId(id, where) {
+  if (!id || !/^[a-z0-9-]+$/.test(id)) errors.push(`${where} 缺少有效的 id`)
+  if (seenIds.has(id)) errors.push(`${where} 重复的 id`)
+  seenIds.add(id)
 }
 
-// 数据文件里的 section 是语义标签，分区 id 会带 Part 2&3 的后缀
-const SECTION_ALIAS = {
-  year2027: ['year2027', 'year2027-p2'],
-  japan: ['japan', 'japan-p2'],
-  new: ['new', 'new-p2'],
-  retained: ['retained', 'retained-p2'],
-  core: ['core'],
-  extra: ['extra'],
+function checkPhrase(value, where, { sentence = false, unique = false } = {}) {
+  for (const key of ['ja', 'zh', 'en']) {
+    if (typeof value?.[key] !== 'string' || !value[key].trim()) {
+      errors.push(`${where} 缺少 ${key}`)
+      return
+    }
+  }
+  const { ja, zh, en } = value
+  if (!/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(ja) ||
+      /[们这说时个么对给过还让从]/u.test(ja)) errors.push(`${where} 日语字段存疑 ${ja}`)
+  if (!/\p{Script=Han}/u.test(zh)) errors.push(`${where} 请检查中文翻译 ${zh}`)
+  if (!/[a-z]/i.test(en)) errors.push(`${where} 请检查英文翻译 ${en}`)
+  if (sentence && !/[。？！]$/u.test(ja)) errors.push(`${where} 缺少句末标点 ${ja}`)
+  if (unique) {
+    const key = ja.normalize('NFKC').replace(/[\s\p{P}]/gu, '')
+    if (seenPrompts.has(key)) errors.push(`${where} 题干和 ${seenPrompts.get(key)} 重复 ${ja}`)
+    seenPrompts.set(key, where)
+  }
+  const parts = splitJapanese(ja)
+  if (parts.map(p => p.kanji ?? p).join('') !== ja) errors.push(`${where} 注音改变了原文 ${ja}`)
+  if (parts.some(p => typeof p === 'string' && /[\p{Script=Han}々]/u.test(p))) {
+    errors.push(`${where} 有未注音的汉字 ${ja}`)
+  }
+  checked++
+}
+
+function checkList(list, length, where, sentence = true) {
+  if (!Array.isArray(list) || list.length !== length) {
+    errors.push(`${where} 应有 ${length} 条`)
+    return
+  }
+  list.forEach((q, i) => checkPhrase(q, `${where}[${i}]`, { sentence, unique: sentence }))
+  if (new Set(list.map(q => q?.ja)).size !== length) errors.push(`${where} 有重复内容`)
 }
 
 for (const section of SECTIONS) {
   for (const t of section.topics) {
     const where = `${section.id}/${t.id}`
-    if (seenIds.has(t.id)) errors.push(`${where}: id 重复`)
-    seenIds.add(t.id)
-
-    if (!SECTION_ALIAS[t.section]?.includes(section.id)) {
-      errors.push(`${where}: section 字段「${t.section}」与分区「${section.id}」不符`)
+    checkId(t.id, where)
+    if (t.section !== section.id.replace(/-p2$/, '') || (section.id.endsWith('-p2') && t.part !== 2)) {
+      errors.push(`${where} 分区和题型不匹配`)
     }
-    checkJa('titleJa', t.titleJa, where, { sentence: false })
-
+    if (!Object.hasOwn(GROUPS, t.group) || (t.group === 'part1') !== (t.part === 1) || !t.tag?.trim()) {
+      errors.push(`${where} 分组或标签不正确`)
+    }
+    checkPhrase({ ja: t.titleJa, zh: t.titleZh, en: t.titleEn }, where + '/title')
     if (t.part === 1) {
-      if (!Array.isArray(t.questions) || t.questions.length !== 4) {
-        errors.push(`${where}: Part 1 应有 4 个问题，实际 ${t.questions?.length}`)
-      }
-      t.questions?.forEach((q, i) => {
-        checkJa('ja', q.ja, `${where}#q${i + 1}`)
-        if (!q.zh) errors.push(`${where}#q${i + 1}: 缺中文`)
-        if (!q.en) errors.push(`${where}#q${i + 1}: 缺英文`)
-      })
+      checkList(t.questions, 4, where + '/questions')
     } else if (t.part === 2) {
-      if (!t.cue) errors.push(`${where}: 缺 cue`)
-      else checkJa('cue.ja', t.cue.ja, where)
-      if (t.bullets?.length !== 4) errors.push(`${where}: cue point 应为 4 条`)
-      if (t.part3?.length !== 3) errors.push(`${where}: Part 3 应为 3 题`)
-      t.bullets?.forEach((b, i) => checkJa('ja', b.ja, `${where}#b${i + 1}`, { sentence: false }))
-      t.part3?.forEach((q, i) => checkJa('ja', q.ja, `${where}#p3-${i + 1}`))
+      checkPhrase(t.cue, where + '/cue', { sentence: true, unique: true })
+      checkList(t.bullets, 4, where + '/bullets', false)
+      checkList(t.part3, 3, where + '/part3')
     } else {
-      errors.push(`${where}: part 取值异常 ${t.part}`)
+      errors.push(`${where} part 取值异常`)
     }
   }
 }
 
-console.log(`话题：${STATS.total}（Part 1 ${STATS.part1} / Part 2&3 ${STATS.part2}）`)
-console.log(`题目条目：${STATS.questions}`)
-for (const s of SECTIONS) console.log(`  ${s.labelZh.padEnd(24, ' ')} ${s.topics.length}`)
-
-if (warnings.length) {
-  console.log(`\n⚠ 提醒 ${warnings.length} 条`)
-  warnings.slice(0, 40).forEach((w) => console.log('  ' + w))
-  if (warnings.length > 40) console.log(`  …另有 ${warnings.length - 40} 条`)
+for (const scene of SCENES) {
+  const { id, group, register, turns } = scene
+  checkId(id, id)
+  if (!Object.hasOwn(SCENE_GROUPS, group) || !Object.hasOwn(REGISTERS, register)) {
+    errors.push(`${id} 场景分类或语体无效`)
+  }
+  for (const key of ['title', 'setting']) checkPhrase(scene[key], id + '/' + key)
+  if (!Array.isArray(turns) || turns.length !== 2) {
+    errors.push(`${id} 每个场景需要两轮对话`)
+    continue
+  }
+  for (const key of ['goal', 'tip']) {
+    if (turns[0][key]?.ja === turns[1][key]?.ja) errors.push(`${id} 两轮的 ${key} 不应重复`)
+  }
+  turns.forEach((turn, i) => {
+    checkPhrase(turn.goal, `${id}/${i}/goal`, { sentence: true })
+    checkPhrase(turn.tip, `${id}/${i}/tip`, { sentence: true })
+    checkPhrase(turn.partner, `${id}/${i}/partner`, { sentence: true, unique: true })
+    checkPhrase(turn.reply, `${id}/${i}/reply`, { sentence: true })
+  })
+}
+for (const group of Object.keys(SCENE_GROUPS)) {
+  if (!SCENES.some(s => s.group === group)) errors.push(`${group} 没有练习场景`)
 }
 
-if (errors.length) {
-  console.log(`\n✗ 错误 ${errors.length} 条`)
-  errors.forEach((e) => console.log('  ' + e))
+for (const [phrase, reading] of [
+  ['話を聞く', 'はなしをきく'], ['話す', 'はなす'], ['省エネ', 'しょうエネ'],
+  ['十分くらい', 'じゅっぷんくらい'], ['動画で十分', 'どうがでじゅうぶん'],
+  ['二時五十分', 'にじごじゅっぷん'], ['今日中', 'きょうじゅう'],
+  ['恐れ入ります', 'おそれいります'], ['店に入ります', 'みせにはいります'],
+  ['駅に着く', 'えきにつく'], ['服を着る', 'ふくをきる'],
+  ['来週', 'らいしゅう'], ['来る', 'くる'], ['来ない', 'こない'],
+]) {
+  assert.equal(splitJapanese(phrase).map(p => p.kana ?? p).join(''), reading, phrase)
+}
+
+console.log(`${STATS.total} 个话题，${STATS.questions} 条题干和提示，${STATS.part2 * 3} 个深入追问`)
+console.log(`${SCENES.length} 个情境，${SCENES.reduce((n, s) => n + (s.turns?.length ?? 0), 0)} 轮对话`)
+if (errors.length > 0) {
+  errors.forEach(error => console.error(error))
   process.exit(1)
 }
-
-console.log('\n✓ 数据结构校验通过')
+console.log(`✓ ${checked} 组三语内容、题目结构、重复题干和注音检查通过`)

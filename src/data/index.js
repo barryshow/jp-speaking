@@ -39,7 +39,7 @@ export const SECTIONS = [
     labelZh: '一、2027年1–4月 新题',
     navLabel: '一、2027 新题',
     en: 'Jan–Apr 2027 new topics',
-    note: '🔥 2027换题季',
+    note: '预测话题改编',
     topics: year2027Part1,
   },
   {
@@ -57,7 +57,7 @@ export const SECTIONS = [
     labelZh: '二、日本文化・日常话题',
     navLabel: '二、日本文化・日常',
     en: 'Japanese culture & everyday topics',
-    note: '🇯🇵 原创',
+    note: '原创',
     topics: japanCulturePart1,
   },
   {

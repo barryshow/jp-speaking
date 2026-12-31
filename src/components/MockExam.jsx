@@ -209,7 +209,7 @@ export default function MockExam({ showZh, showEn, onToggleZh, onToggleEn, onClo
         <header className="exam-header">
           <div className="exam-brand">
             <span className="exam-badge">Mock Test</span>
-            <h2 id="exam-title">IELTS Speaking 模擬試験</h2>
+            <h2 id="exam-title">日本語スピーキング模擬試験</h2>
           </div>
           <div className="exam-tools">
             <button
@@ -321,7 +321,7 @@ export default function MockExam({ showZh, showEn, onToggleZh, onToggleEn, onClo
                   Part 2 <span>Cue card · 1分準備＋2分スピーチ</span>
                 </h3>
                 <p className="exam-part-desc">
-                  1分でメモを準備し、2分間ひとりで話し続けます。右のタイマーで本番の時間を再現できます。
+                  1分でメモを準備し、2分間ひとりで話し続けます。タイマーで本番の時間を再現できます。
                 </p>
               </div>
               <div className="exam-p2-grid">
@@ -342,7 +342,7 @@ export default function MockExam({ showZh, showEn, onToggleZh, onToggleEn, onClo
                   </p>
                   {showZh && <p className="q-zh">{paper.p2.cue.zh}</p>}
                   {showEn && <p className="q-en">{paper.p2.cue.en}</p>}
-                  <p className="cue-hint">– You should say:</p>
+                  <p className="cue-hint">話すヒント</p>
                   <ul className="bullets">
                     {paper.p2.bullets.map((b, i) => (
                       <li key={i}>
@@ -434,7 +434,7 @@ export default function MockExam({ showZh, showEn, onToggleZh, onToggleEn, onClo
                   🎲 もう一度抽選する
                 </button>
                 <button className="btn-ghost" onClick={onClose}>
-                  题库に戻る
+                  練習に戻る
                 </button>
               </div>
             </div>
